@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land Record Time Machine</title>
+<meta name="claude:search" content="An interactive prototype of fair access rules for land records and a Land Record Time Machine, on a synthetic village. You pick who is asking for a parcel's record, watch eight access rules apply, give or withdraw consent on a phone or with a printed receipt, drag a date slider to rebuild a village map and lineage graph, and check a tamper-evident access log. Ice-blue and ink design with hot-pink accents. Policy prototype, guided walkthrough, land registry demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061b23);--ink:light-dark(#06222e,#e2f0f5);--ice:light-dark(#dff1f7,#0b2c38);--ice2:light-dark(#c6e5f0,#133c4b);--mut:light-dark(#4a6470,#9fbdc8);--line:light-dark(#bcd7e1,#24505f);--pink:#ff2e7e;--ok:light-dark(#0a7650,#5ad8a5);--okb:light-dark(#d9f4e7,#0d3a2b);--gap:light-dark(#8a5000,#f5b84f);--gapb:light-dark(#ffedcc,#3d2b09);--bad:light-dark(#ad231b,#ff8f85);--badb:light-dark(#fde2de,#4b1611);--paddy:light-dark(#e6f2d2,#153620);--paddy2:light-dark(#cfe6b1,#1c4729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.06;margin:0 0 .45em;letter-spacing:-.01em}
+.loc:lang(as),.loc:lang(bn),[lang=as],[lang=bn]{font-family:"Noto Sans Bengali",Inter,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-lang="en">
+
+<style>
+.top{background:var(--ice);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.brand b{display:block;font:700 19px/1.1 "Space Grotesk",Inter,sans-serif}
+.brand small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.warn{background:var(--pink);color:#23000d;font-weight:650;font-size:13px;line-height:1.25;padding:7px 12px;border-radius:999px}
+.lang{display:flex;gap:2px;align-items:center;background:var(--bg);padding:3px;border-radius:11px}
+.lang button{border:0;background:transparent;padding:6px 10px;min-height:38px;border-radius:8px;cursor:pointer;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.draft{flex-basis:100%;font-size:13px;color:var(--mut);margin:0;text-align:right}
+body[data-lang=en] .draft{display:none}
+.steps{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;background:var(--bg)}
+.steps ol{list-style:none;margin:0 auto;padding:0;display:flex;gap:2px;max-width:1240px}
+.steps li{flex:none}
+@media(max-width:600px){.brand small{display:none}.warn{font-size:12px;padding:5px 10px}.top{padding-block:8px}}
+.steps a{display:block;white-space:nowrap;padding:12px 12px 11px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent}
+.steps a[aria-current=step]{color:var(--ink);border-bottom-color:var(--pink);font-weight:700}
+.steps a.seen{color:var(--ink)}
+.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+</style>
+<header class="top band">
+  <a class="brand" href="#problem" aria-label="Land Record Time Machine, start">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="2" y="2" width="34" height="34" rx="9" fill="#06222e"/><path d="M8 26 L17 11 L30 15 L27 28 Z" fill="#cfe6b1"/><path d="M17 11 L22 27" stroke="#06222e" stroke-width="1.6"/><circle cx="28" cy="10" r="6.5" fill="#ff2e7e"/><path d="M28 6.5 V10 L30.4 11.6" stroke="#23000d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Land Record Time Machine</b><small>Prototype for Problem Statement 2 · Team Beyond Just Programming</small></span>
+  </a>
+  <span class="warn">Illustrative prototype · synthetic data · not a certified record</span>
+  <div class="lang" role="group" aria-label="Language of citizen-facing views">
+    <button type="button" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="as" lang="as" aria-pressed="false">অসমীয়া</button>
+    <button type="button" data-lang="bn" lang="bn" aria-pressed="false">বাংলা</button>
+  </div>
+  <p class="draft">Assamese and Bengali: draft translation, to be checked by a fluent speaker. They apply to citizen-facing views: records, labels, consent, receipts and the access log.</p>
+</header>
+<nav class="steps band scroll" aria-label="Walk-through steps">
+  <ol>
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#who">Who asks</a></li>
+    <li><a href="#gateway">Eight rules</a></li>
+    <li><a href="#consent">Consent</a></li>
+    <li><a href="#time">Time Machine</a></li>
+    <li><a href="#log">Access log</a></li>
+    <li><a href="#safeguard">Tribal-belt safeguard</a></li>
+    <li><a href="#proves">What it proves</a></li>
+  </ol>
+  <div class="prog"><i id="progBar"></i></div>
+</nav>
+
+<style>
+main{display:block}
+.scene{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);max-width:1240px;margin:0 auto;padding-block:clamp(22px,3.5vw,44px) 110px;align-items:start}
+.scene.wide{grid-template-columns:minmax(0,1fr)}
+.scene[hidden]{display:none}
+@media(max-width:920px){.scene{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:20px}
+.lead{font-size:18px;line-height:1.5;max-width:60ch;margin-top:0}
+.say p,.say li{max-width:62ch}
+.say .ref{color:var(--mut);font-size:14px}
+.pic{background:var(--ice);border-radius:20px;padding:clamp(14px,2vw,24px);margin:0}
+.pic figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:11px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);line-height:1.2}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#23000d}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--ice);padding:4px;border-radius:13px}
+.pic .seg,.card .seg{background:var(--bg)}
+.seg button{border:0;background:transparent;min-height:40px;padding:7px 12px;border-radius:9px;cursor:pointer;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.chip.ok{background:var(--okb);color:var(--ok)}.chip.gap{background:var(--gapb);color:var(--gap)}.chip.bad,.chip.stop{background:var(--badb);color:var(--bad)}.chip.fee{background:var(--ink);color:var(--bg)}.chip.free{background:var(--okb);color:var(--ok)}.chip.info{background:var(--ice2);color:var(--ink)}.chip.wait{background:var(--gapb);color:var(--gap)}
+.card{background:var(--bg);border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(6,34,46,.45)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;margin:10px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:550}
+.kv .chip,.cmp .chip{white-space:normal}
+.stamp{display:inline-block;border:2px solid var(--pink);color:var(--pink);font-weight:750;padding:2px 9px;border-radius:7px;transform:rotate(-2.5deg);font-size:13px;white-space:nowrap}
+.caution{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;background:var(--ice2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.caution i{width:22px;height:22px;border-radius:5px;border:2px solid var(--ink);background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 6px)}
+.muted{color:var(--mut)}
+.small{font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+.hide{display:none!important}
+</style>
+<main id="main">
+
+<style>
+#problem .facts{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#problem .facts li{background:var(--ice);border-radius:14px;padding:12px 14px}
+#problem .facts b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tracks div{border-radius:14px;padding:12px 14px;background:var(--ink);color:var(--bg)}
+.tracks div+div{background:var(--pink);color:#23000d}
+.tracks b{display:block;font:700 18px/1.2 "Space Grotesk",sans-serif;margin-bottom:4px}
+.mapwrap svg{display:block;width:100%;height:auto}
+</style>
+<section class="scene band" id="problem" aria-labelledby="h-problem">
+  <div class="say">
+    <h1 id="h-problem">Before the resurvey changes dag numbers</h1>
+    <p class="lead">Assam's land record is largely digital, but the past sits in scanned Assamese and Bengali registers, and old and new dag numbers are not linked anywhere. Banks, fintechs, legal-tech firms and citizen apps also have no published rules for using the record.</p>
+    <div class="tracks">
+      <div><b>Track A · the rules</b>A Landhub Access Order: eight rules that apply to every outside builder on the same terms.</div>
+      <div><b>Track B · the first service</b>A Land Record Time Machine that rebuilds any parcel's record and map as they stood on a past date.</div>
+    </div>
+    <ul class="facts">
+      <li><b>about 18,000</b>villages to be resurveyed over four years under Mission Basundhara 4, from 25 Dec 2026</li>
+      <li><b>about 83 lakh</b>land parcels already held in ILRMS</li>
+    </ul>
+    <p class="note">Sources: IANS report on Mission Basundhara 4 (Aug 2026); NIC Assam ILRMS overview (data as of Dec 2024).</p>
+    <div class="row"><a class="btn pri" href="#who">Start the 3-minute walk-through</a><a class="btn" href="#time">Jump to the Time Machine</a></div>
+  </div>
+  <figure class="pic">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" role="group" aria-label="Map state">
+        <button type="button" id="pm96" aria-pressed="true">1996 record</button>
+        <button type="button" id="pmRS" aria-pressed="false">After resurvey</button>
+        <button type="button" id="pmLink" aria-pressed="false">Show the links</button>
+      </div>
+      <span class="note">Synthetic village S-1</span>
+    </div>
+    <div class="mapwrap" id="probMap"></div>
+    <figcaption id="probCap">The 1996 record: Dags 120, 121 and 122 with their pattas and areas.</figcaption>
+  </figure>
+</section>
+
+<style>
+.reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.req{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;text-align:left;background:var(--bg);border:2px solid transparent;border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);min-height:44px}
+.req[aria-pressed=true]{border-color:var(--pink);box-shadow:0 10px 26px -16px rgba(255,46,126,.8)}
+.req svg{grid-row:span 3;width:44px;height:44px}
+.req b{font:700 17px/1.2 "Space Grotesk",sans-serif}
+.req span{font-size:14px;color:var(--mut)}
+.ticket{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:14px}
+.ticket code{font:500 13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bg)}
+.ticket .lbl{opacity:.75;font-size:13px;margin:0 0 6px}
+</style>
+<section class="scene band" id="who" aria-labelledby="h-who">
+  <div class="say">
+    <h2 id="h-who">One parcel, four requesters</h2>
+    <p class="lead">Everyone asks for the same thing: <b>Patta 12 as it stood on 1 Jan 2005</b>. It is a 6 ha patta held by two co-holders, in a protected tribal block. Choose who is asking.</p>
+    <p>This is the test case in Section 4 of our executive summary. Switch to a small holding to see how the free route for small and marginal holders works.</p>
+    <div class="seg" role="group" aria-label="Parcel">
+      <button type="button" data-parcel="p12" aria-pressed="true">Patta 12 · 6 ha · 2 co-holders · tribal block</button>
+      <button type="button" data-parcel="p63" aria-pressed="false">Patta 63 · 0.9 ha · 1 holder</button>
+    </div>
+  </div>
+  <div class="pic">
+    <div class="reqs" role="group" aria-label="Who is asking">
+      <button type="button" class="req" data-req="bank" aria-pressed="true">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><path d="M10 18 L22 10 L34 18 Z" fill="#dff1f7"/><rect x="12" y="20" width="4" height="11" fill="#dff1f7"/><rect x="20" y="20" width="4" height="11" fill="#dff1f7"/><rect x="28" y="20" width="4" height="11" fill="#dff1f7"/><rect x="10" y="32" width="24" height="3" fill="#ff2e7e"/></svg>
+        <b>Demo Bank A</b><span>Lender · commercial key</span><span>Purpose: credit (loan check)</span>
+      </button>
+      <button type="button" class="req" data-req="fintech" aria-pressed="false">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><rect x="15" y="8" width="14" height="28" rx="3" fill="#dff1f7"/><rect x="18" y="12" width="8" height="15" fill="#cfe6b1"/><circle cx="22" cy="32" r="1.6" fill="#06222e"/><circle cx="32" cy="12" r="4" fill="#ff2e7e"/></svg>
+        <b>Demo Fintech B</b><span>Fintech · commercial key</span><span>Same terms as banks and any Government-backed app</span>
+      </button>
+      <button type="button" class="req" data-req="tribunal" aria-pressed="false">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><path d="M22 9 V33 M13 33 H31 M12 14 H32" stroke="#dff1f7" stroke-width="2.2" fill="none"/><path d="M12 14 L8 24 H16 Z M32 14 L28 24 H36 Z" fill="#cfe6b1"/><circle cx="22" cy="9" r="2.4" fill="#ff2e7e"/></svg>
+        <b>District Land Tribunal</b><span>Statutory route, once notified</span><span>Purpose: adjudication</span>
+      </button>
+      <button type="button" class="req" data-req="pattadar" aria-pressed="false">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><circle cx="22" cy="16" r="6" fill="#dff1f7"/><path d="M10 35 C11 26 33 26 34 35 Z" fill="#cfe6b1"/><circle cx="32" cy="11" r="4" fill="#ff2e7e"/></svg>
+        <b id="pName">Junu B.</b><span>Pattadar · own record</span><span>In the app or at a CSC</span>
+      </button>
+    </div>
+    <div class="ticket" aria-live="polite">
+      <p class="lbl">The request, as a read-only API call</p>
+      <code id="ticket"></code>
+    </div>
+    <div class="row" style="margin-top:14px"><a class="btn pri" href="#gateway">Send it through the eight rules</a></div>
+  </div>
+</section>
+
+<style>
+.gw-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--bg);border-radius:13px;padding:9px 12px;opacity:.32;transition:opacity .35s,transform .35s;transform:translateX(-6px)}
+.rules li.on{opacity:1;transform:none}
+.rules .n{font:700 15px/34px "Space Grotesk",sans-serif;width:34px;height:34px;border-radius:50%;background:var(--ice);text-align:center}
+.rules li.on .n{background:var(--ink);color:var(--bg)}
+.rules .t{font-weight:650}
+.rules .d{grid-column:2/4;color:var(--mut);font-size:14px;line-height:1.45}
+@media(max-width:520px){.rules li{grid-template-columns:30px minmax(0,1fr)}.rules .chip{grid-column:2}.rules .d{grid-column:2}}
+.result{margin-top:14px}
+.result h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg);border-radius:14px;overflow:hidden}
+.cmp th,.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{font-weight:650;background:var(--ice2)}
+</style>
+<section class="scene band" id="gateway" aria-labelledby="h-gateway">
+  <div class="say">
+    <h2 id="h-gateway">Every request passes the same eight rules</h2>
+    <p class="lead">The rules are the same for every builder, including any Government-backed app. Outcomes differ because each rule looks at who is asking, for what purpose, and about which parcel.</p>
+    <p class="small">Read the result card at the end: it is exactly what this requester would receive. Then switch requester or parcel and compare.</p>
+    <ul class="small">
+      <li>The State keeps the authoritative record and only lets it be read.</li>
+      <li>Scraping Department portals is barred; access is by API only.</li>
+      <li>Every rebuilt view says it is not a certified record.</li>
+    </ul>
+    <p class="ref">Track A rules 1 to 8, Section 3; full terms in Annex C1.</p>
+  </div>
+  <div class="pic">
+    <div class="gw-top">
+      <div class="seg" role="group" aria-label="Requester" id="gwReq">
+        <button type="button" data-req="bank" aria-pressed="true">Bank</button>
+        <button type="button" data-req="fintech" aria-pressed="false">Fintech</button>
+        <button type="button" data-req="tribunal" aria-pressed="false">Tribunal</button>
+        <button type="button" data-req="pattadar" aria-pressed="false">Pattadar</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="gwReplay">Replay</button>
+        <button type="button" class="btn" id="gwCmp" aria-pressed="false">Compare all four</button>
+      </div>
+    </div>
+    <p class="small" style="margin:0 0 10px" id="gwAsk"></p>
+    <ol class="rules" id="rules"></ol>
+    <div class="scroll hide" id="cmpWrap" style="margin-top:12px"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.consent-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.consent-grid{grid-template-columns:minmax(0,1fr)}}
+.phone{width:min(330px,100%);margin:0 auto;background:#06222e;border-radius:38px;padding:12px;box-shadow:0 18px 40px -22px rgba(6,34,46,.8)}
+.phone .scr{background:#fff;color:#06222e;border-radius:28px;min-height:520px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.phone .bar{display:flex;justify-content:space-between;font-size:12px;color:#4a6470}
+.phone .app{font:700 16px/1.2 "Space Grotesk",sans-serif}
+.phone .box{background:#dff1f7;border-radius:14px;padding:12px}
+.phone .box dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:6px 0 0;font-size:14px}
+.phone .box dt{color:#4a6470}.phone .box dd{margin:0;font-weight:600}
+.phone ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.phone .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.phone .btn{border-color:#06222e;color:#06222e}
+.phone .btn.pri{color:#23000d}
+.phone .status{border-radius:12px;padding:10px 12px;font-weight:650;font-size:14px}
+.phone .status.ok{background:#d9f4e7;color:#0a7650}.phone .status.bad{background:#fde2de;color:#ad231b}
+.csc{background:var(--bg);border-radius:16px;padding:14px}
+.receipt{background:#fff;color:#151515;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;width:min(310px,100%);margin:12px auto 0;padding:16px 16px 22px;box-shadow:0 12px 30px -18px rgba(0,0,0,.6);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.receipt h4{margin:0 0 6px;font:700 15px/1.2 ui-monospace,Menlo,monospace;text-align:center}
+.receipt p{margin:4px 0}
+.receipt hr{border:0;border-top:1px dashed #888;margin:8px 0}
+.consent-grid.one{grid-template-columns:minmax(0,1fr)}
+.csc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.csc-grid{grid-template-columns:minmax(0,1fr)}}
+.api{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font:500 13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
+</style>
+<section class="scene band" id="consent" aria-labelledby="h-consent">
+  <div class="say">
+    <h2 id="h-consent">The pattadar decides, with or without a smartphone</h2>
+    <p class="lead">Restricted fields need the pattadar's consent to a stated purpose, field list and expiry. It is given in an app or at a Common Service Centre with a printed receipt, and withdrawn the same ways.</p>
+    <div class="card small" id="coHolder"></div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="font-size:17px">What the bank gets now</h3>
+      <p class="small muted" style="margin:0">Ask again after you approve, decline or withdraw.</p>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn ink" id="bankRetry">Demo Bank A asks again</button></div>
+      <pre class="api" id="bankResp" aria-live="polite"></pre>
+    </div>
+    <p class="ref">Rules 3 and 4; Annex C1 (consent, joint pattas). Consent Managers can join once registered under the DPDP Rules, 2025.</p>
+  </div>
+  <div class="pic">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" role="group" aria-label="Consent channel">
+        <button type="button" data-ch="app" aria-pressed="true">In the app</button>
+        <button type="button" data-ch="csc" aria-pressed="false">At a CSC, no smartphone</button>
+      </div>
+    </div>
+    <div class="consent-grid">
+      <div class="phone" id="phoneWrap"><div class="scr loc" id="phone"></div></div>
+      <div id="cscSide"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tm-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:end;background:var(--ice);border-radius:20px;padding:16px clamp(14px,2vw,22px)}
+@media(max-width:760px){.tm-controls{grid-template-columns:minmax(0,1fr)}}
+.slider{position:relative;padding-top:4px}
+.slider label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:650}
+.slider output{font:700 22px/1.2 "Space Grotesk",sans-serif}
+input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:4px 0 0}
+.ticks{position:relative;height:30px;font-size:12px;color:var(--mut)}
+.ticks button{position:absolute;transform:translateX(-50%);border:0;background:none;padding:2px 4px;cursor:pointer;color:var(--mut);font-size:12px;white-space:nowrap;min-height:28px}
+.ticks button::before{content:"";display:block;width:2px;height:8px;background:var(--ink);margin:0 auto 2px}
+.ticks button:hover{color:var(--ink)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{border:1.5px solid var(--ink);background:var(--bg);border-radius:9px;min-height:40px;padding:6px 10px;cursor:pointer;font-size:14px;font-weight:550}
+.quick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tmGraph{overflow-x:auto}
+#tmGraph svg{min-width:660px;max-width:1000px;margin:0 auto}
+.card h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tm-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;margin-top:18px;align-items:start}
+@media(max-width:920px){.tm-grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--ice);border-radius:20px;padding:clamp(12px,1.6vw,18px)}
+.panel h3{font-size:17px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.graph svg{display:block;width:100%;height:auto}
+.plot{fill:var(--paddy);stroke:var(--ink);stroke-width:1.3;cursor:pointer;transition:fill .3s}
+.plot:hover{fill:var(--paddy2)}
+.plot.ctx{fill:light-dark(#e2e6e8,#23323a);cursor:default;stroke-opacity:.45}
+.plot.ok{fill:var(--okb)}.plot.gap{fill:var(--gapb)}.plot.bad{fill:var(--badb)}
+.plot.sel{stroke:var(--pink);stroke-width:4}
+.plot.hit{fill:var(--pink)!important;transition:none}
+.blk{fill:url(#hatch);stroke:var(--ink);stroke-width:1.4;stroke-dasharray:7 5}
+.hatchl{stroke:var(--mut);stroke-width:1.2;opacity:.55}
+svg text{fill:var(--ink);font-family:Inter,sans-serif}
+svg text.lab{font-size:15px;font-weight:700;pointer-events:none}
+svg text.sub{font-size:12.5px;font-weight:500;pointer-events:none}
+svg text.mpre,svg text.msub{font-size:14px;font-weight:600;pointer-events:none}
+svg text.msub{font-weight:500}
+svg text.mnum{font:750 25px "Space Grotesk",Inter,sans-serif;pointer-events:none}
+body[data-lang=as] svg text,body[data-lang=bn] svg text{font-family:"Noto Sans Bengali",Inter,sans-serif}
+svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
+.edge{fill:none;stroke:var(--ink);stroke-width:2.2;cursor:pointer}
+.edge.poss{stroke-dasharray:7 6}
+.edge.later{opacity:.22}
+.edge.sel,.edge:hover{stroke:var(--pink);stroke-width:4;opacity:1}
+.edge.draw{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1s ease forwards}
+.edge.poss.draw{animation:drawp 1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drawp{0%{opacity:0}100%{opacity:1}}
+.node rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.3}
+.node{cursor:pointer}
+.node.ok rect{fill:var(--okb)}.node.gap rect{fill:var(--gapb)}.node.bad rect{fill:var(--badb)}
+.node.off{opacity:.35}
+.node.sel rect{stroke:var(--pink);stroke-width:3.5}
+.ehit{stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
+.chain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chain li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
+.chain li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--ink)}
+.chain li.ok::before{background:var(--ok)}.chain li.gap::before{background:var(--gap)}.chain li.bad::before{background:var(--bad)}.chain li.fut::before{background:transparent;border:2px solid var(--mut)}
+.chain button{all:unset;cursor:pointer;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.chain small{display:block;color:var(--mut);font-size:13px}
+.doc{background:#fdfcf8;color:#1d1d1d;border-radius:12px;padding:14px 16px;box-shadow:0 10px 26px -18px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.doc h4{margin:0 0 4px;font:700 15px/1.25 "Space Grotesk",sans-serif}
+.doc .meta{font-size:13px;color:#555}
+.doc ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+.doc .wm{position:absolute;right:-8px;top:14px;transform:rotate(12deg);border:2px solid #ff2e7e;color:#ff2e7e;font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;background:#fff}
+.decide{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.decide.bad{background:var(--badb)}.decide.gap{background:var(--gapb)}.decide.ok{background:var(--okb)}
+.twosrc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.twosrc div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
+</style>
+<section class="scene wide band" id="time" aria-labelledby="h-time">
+  <div class="say">
+    <h2 id="h-time">Pick a date. See the record and map as they stood.</h2>
+    <p class="lead">Every version keeps two dates, effective and recorded, so corrections never overwrite history. Every link between old and new dags cites its source document, or names what is missing.</p>
+    <p class="small muted" style="margin:0">Try New Dag 42 (red) and New Dag 43 (amber). Then go to 1 Jan 2005 and switch to “As the Department knew it then”. Viewing as: District Land Tribunal, statutory route, free and logged. Same parcels as Annex B of our summary.</p>
+  </div>
+  <div>
+    <div class="tm-controls">
+      <div class="slider">
+        <label for="tmDate"><span>Record as on <output id="tmOut" for="tmDate"></output></span><span class="note" id="tmGen"></span></label>
+        <input type="range" id="tmDate" min="0" max="100" step="1" value="100" aria-describedby="tmGen">
+        <div class="ticks" id="tmTicks"></div>
+      </div>
+      <div style="display:grid;gap:10px">
+        <div class="quick" id="tmQuick">
+          <button type="button" data-d="1996-01-01">1 Jan 1996</button>
+          <button type="button" data-d="2005-01-01">1 Jan 2005</button>
+          <button type="button" data-d="2010-01-01">1 Jan 2010</button>
+          <button type="button" data-d="today">Today</button>
+          <button type="button" data-d="2027-12-01">After resurvey</button>
+        </div>
+        <div class="seg" role="group" aria-label="Which history">
+          <button type="button" data-mode="stood" aria-pressed="true">As the record stood</button>
+          <button type="button" data-mode="knew" aria-pressed="false">As the Department knew it then</button>
+        </div>
+      </div>
+    </div>
+    <div class="tm-grid">
+      <div class="panel">
+        <h3><span>Village map on this date</span><span class="note">Synthetic village S-1 · click a plot</span></h3>
+        <div class="mapwrap" id="tmMap"></div>
+      </div>
+      <div class="card loc" id="tmCard" aria-live="polite"></div>
+    </div>
+    <div class="panel graph" style="margin-top:18px">
+      <h3><span>Dag lineage, many-to-many</span><span class="note">Solid: cited link · dashed: possible link only · click a dag or a link</span></h3>
+      <div id="tmGraph"></div>
+    </div>
+    <div class="tm-grid">
+      <div class="panel">
+        <h3><span class="loc" id="chainTitle">Chain of events</span><span class="note" id="tmTime"></span></h3>
+        <ol class="chain loc" id="tmChain"></ol>
+      </div>
+      <div class="panel">
+        <h3><span>Source document</span><span class="note">Click any order or entry in the chain</span></h3>
+        <div id="tmDoc"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.logwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.logt{width:100%;border-collapse:collapse;background:var(--bg);border-radius:14px;overflow:hidden;font-size:14px}
+.logt th,.logt td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.logt th{background:var(--ice2);font-weight:650}
+.logt tr.broken td{background:var(--badb)}
+.logt .h{font:500 12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere}
+.verdict{border-radius:12px;padding:10px 12px;font-weight:650}
+.verdict.ok{background:var(--okb);color:var(--ok)}.verdict.bad{background:var(--badb);color:var(--bad)}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+</style>
+<section class="scene band" id="log" aria-labelledby="h-log">
+  <div class="say">
+    <h2 id="h-log">The pattadar sees every look at their record</h2>
+    <p class="lead">Each read of a pattadar's record adds an entry they can open in the app or at a CSC. Entries are hash-chained, so changing or deleting one breaks the chain.</p>
+    <div class="row"><button type="button" class="btn ink" id="logVerify">Verify the chain</button><button type="button" class="btn" id="logTamper">Tamper with an entry</button><button type="button" class="btn hide" id="logRestore">Restore</button></div>
+    <div id="logVerdict" style="margin-top:12px" aria-live="polite"></div>
+    <div class="routes" style="margin-top:16px">
+      <div class="card small"><h3 style="font-size:16px">Something wrong in the record?</h3>Send a discrepancy notice to the Circle Office. The Department acknowledges and routes it within a published period and corrects only through the statutory process.</div>
+      <div class="card small"><h3 style="font-size:16px">Land in a tribal belt or block?</h3>An aggrieved person can file a complaint, appeal or revision with the District Land Tribunal, once one is notified for the district.</div>
+    </div>
+    <p class="ref">Rule 7 (signed audit logs, pattadars see who accessed their record); Rule 6 (discrepancy notices). In production each entry is also signed with the gateway's key.</p>
+  </div>
+  <div class="pic">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 class="loc" id="logTitle" style="margin:0">Who looked at my record</h3>
+      <span class="chip info" id="logWho">Junu B. · Patta 12</span>
+    </div>
+    <div class="scroll"><table class="logt stack loc" id="logTable"></table></div>
+    <p class="note" id="logNote" style="margin-top:8px"></p>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn" id="logSample">Add the Section 4 requests for me</button></div>
+  </div>
+</section>
+
+<style>
+.sg-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+@media(max-width:760px){.sg-grid{grid-template-columns:minmax(0,1fr)}}
+.who4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.who4 div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.who4 b{display:block;font-size:14px;margin-bottom:6px}
+.who4 .chip{white-space:normal}
+.meter{height:12px;border-radius:999px;background:var(--bg);overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.alert{border-radius:16px;padding:14px 16px;background:var(--ink);color:var(--bg)}
+.alert h3{font-size:17px;margin-bottom:6px}
+.alert dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:8px 0 0;font-size:14px}
+.alert dt{opacity:.72}.alert dd{margin:0}
+#sgMap .plot{cursor:default}
+.tri{display:grid;gap:8px}
+</style>
+<section class="scene band" id="safeguard" aria-labelledby="h-safeguard">
+  <div class="say">
+    <h2 id="h-safeguard">Target misuse, not every lawful query</h2>
+    <p class="lead">Parcels in notified tribal belts and blocks carry a caution label in Assamese, Bengali and English, without ruling on legality. Defined patterns alert the District Commissioner; appeals lie to the District Land Tribunal.</p>
+    <div class="row"><button type="button" class="btn ink" id="sgLawful">Run a lawful query</button><button type="button" class="btn pri" id="sgBad">Run a suspicious pattern</button><button type="button" class="btn" id="sgReset">Reset</button></div>
+    <div class="card small" style="margin-top:14px">
+      <h3 style="font-size:16px">Triggers in this demo</h3>
+      <ul style="margin:0;padding-left:18px">
+        <li>One key querying 5 or more flagged parcels within 24 hours.</li>
+        <li>Queries outside the key's declared purpose.</li>
+      </ul>
+      <p class="note" style="margin:6px 0 0">Example values only. The Department defines the real patterns.</p>
+    </div>
+    <div class="card small" style="margin-top:12px">
+      <h3 style="font-size:16px">Why the Tribunal is not alerted</h3>
+      The District Land Tribunal decides cases filed before it: complaints, appeals and revisions by aggrieved persons, including appeals against the District Commissioner's orders. The Act and each Tribunal take effect by notification.
+    </div>
+    <p class="ref">Rule 8 and Annex C1 (tribal belts and blocks); Annex C3 (legal notes).</p>
+  </div>
+  <div class="pic">
+    <div class="sg-grid">
+      <div>
+        <div class="mapwrap" id="sgMap"></div>
+        <div class="small" style="margin-top:8px"><b id="sgKeyLbl">Builder key X-19</b> · flagged parcels queried: <b id="sgCount">0</b> of 5</div>
+        <div class="meter" aria-hidden="true"><i id="sgMeter"></i></div>
+      </div>
+      <div class="tri" id="sgSide"></div>
+    </div>
+    <div class="who4" id="sgWho"></div>
+    <div id="sgOut" style="margin-top:14px" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.measure{background:var(--bg);border-radius:16px;padding:14px 16px}
+.measure b{font:700 18px/1.2 "Space Grotesk",sans-serif;display:block;margin-bottom:6px}
+.measure dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+.measure dt{color:var(--mut)}.measure dd{margin:0}
+.leaves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0 0}
+.leaves li{background:var(--ice);border-radius:999px;padding:6px 12px;font-size:14px}
+.credits{max-width:1240px;margin:0 auto;padding-block:26px 120px;color:var(--mut);font-size:14px}
+</style>
+<section class="scene wide band" id="proves" aria-labelledby="h-proves">
+  <div class="say">
+    <h2 id="h-proves">What you just saw, and how the pilot will measure it</h2>
+    <p class="lead">The prototype shows the mechanisms on synthetic data. The six-month pilot in two circles measures them on real records, against the Department's six measures.</p>
+  </div>
+  <div class="pic">
+    <div class="measures">
+      <div class="measure"><b>A1 · Terms adoptable with little change</b><dl><dt>Measured by</dt><dd>Department legal review; revisions logged</dd><dt>Target, month 6</dt><dd>Review done; required revisions resolved before notification</dd><dt>You saw</dt><dd>One set of eight rules applied to four kinds of requester</dd></dl></div>
+      <div class="measure"><b>A2 · Lender time and cost to verify land</b><dl><dt>Measured by</dt><dd>Month-1 baseline from bank files; months 4 to 6 logged</dd><dt>Target, month 6</dt><dd>Median check within one working day; cost per check against baseline</dd><dt>You saw</dt><dd>A consented API read in place of an office visit</dd></dl></div>
+      <div class="measure"><b>A3 · Reach to small and marginal holders</b><dl><dt>Measured by</dt><dd>Share of checks on the free route; their days to sanction</dd><dt>Target, month 6</dt><dd>Free-route share at least their share of applications; days to sanction below baseline</dd><dt>You saw</dt><dd>Patta 63 (0.9 ha) checked free; Patta 12 (3 ha per co-holder) charged</dd></dl></div>
+      <div class="measure"><b>B1 · Time to rebuild a past record</b><dl><dt>Measured by</dt><dd>One-time indexing per parcel; retrieval per query</dd><dt>Target, month 6</dt><dd>Indexing time per parcel reported; median retrieval under 5 minutes</dd><dt>You saw</dt><dd>Any date rebuilt from indexed, cited documents</dd></dl></div>
+      <div class="measure"><b>B2 · Parcels with an unbroken chain to 1996</b><dl><dt>Measured by</dt><dd>All pilot parcels classified; month-2 baseline</dd><dt>Target, month 6</dt><dd>Set from the month-2 sample; every break names the missing document</dd><dt>You saw</dt><dd>New Dag 41 linked to 1996; New Dag 43's break names the missing crosswalk entry</dd></dl></div>
+      <div class="measure"><b>B3 · Accuracy against 100 hand-verified cases</b><dl><dt>Measured by</dt><dd>Blind Circle Office and DLRS panel; every link and event must match</dd><dt>Target, month 6</dt><dd>Routine 70: at least 95%; hard 30 reported separately; 95% confidence intervals</dd><dt>You saw</dt><dd>Link-level evidence that reviewers can check one by one</dd></dl></div>
+    </div>
+    <h3 style="margin-top:22px">What we deliberately leave out</h3>
+    <ul class="leaves">
+      <li>Any State guarantee of title</li><li>Write access for builders</li><li>NGDRS deed linkage until after the pilot</li><li>Sixth Schedule areas</li><li>Automatic resolution of contradictions</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="credits band">
+  <p><b>About this prototype.</b> Built by Team Beyond Just Programming for the ICH Policy Hackathon 2027, Problem Statement 2. Every village, parcel, person, order and key on this page is synthetic. It is not connected to any Government system, and nothing here is a certified record. Like the Rule 1 sandbox, it runs on a synthetic village. Build of 13 Dec 2026.</p>
+</footer>
+
+<style>
+.pager{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px}
+.pager .mid{font-size:14px;color:var(--mut);text-align:center;line-height:1.3}
+.pager .mid small{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.pager .btn{min-width:96px}
+@media(max-width:600px){.nn{display:none}}
+</style>
+<nav class="pager band" aria-label="Walk-through navigation">
+  <button type="button" class="btn" id="prevBtn">Back</button>
+  <div class="mid"><span id="pagePos">Step 1 of 8</span><small>Synthetic data · not a certified record</small></div>
+  <button type="button" class="btn pri" id="nextBtn">Next</button>
+</nav>
