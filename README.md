@@ -9,6 +9,8 @@ Government of Assam · Revenue & Disaster Management Department · Directorate o
 
 **Team Beyond Just Programming** · Track A (policy foundation) + Track B (first service)
 
+### 🔗 Live prototype: [rehanscripts.github.io/ich-policy](https://rehanscripts.github.io/ich-policy/)
+
 [![Live demo](https://img.shields.io/badge/Live_demo-rehanscripts.github.io%2Fich--policy-1b4f8a?style=for-the-badge)](https://rehanscripts.github.io/ich-policy/)
 
 ![Problem Statement 2](https://img.shields.io/badge/Problem_Statement-2-14212e)
@@ -29,6 +31,8 @@ Government of Assam · Revenue & Disaster Management Department · Directorate o
 ---
 
 > **Our proposal in one line.** The Revenue & Disaster Management Department should issue a short **Landhub Access Order**, one set of rules for every outside builder, and prove it within six months by running the **Land Record Time Machine** as its first governed service in two circles. From month one, resurvey teams record every old-to-new dag link with its evidence.
+>
+> **Try it:** https://rehanscripts.github.io/ich-policy/ (no login, no install, works on a phone)
 
 ---
 
