@@ -604,7 +604,7 @@ function renderSafeguard(){
   $('#sgMap').innerHTML=sgMap();
   $('#sgCount').textContent=S.sg.count;$('#sgMeter').style.width=Math.min(100,S.sg.count/5*100)+'%';
   const tri=['en','as','bn'].map(l=>{const sv=lang;lang=l;const h=`<div class="caution" lang="${l}"><i aria-hidden="true"></i><div><b>${esc(t('caution_t'))}</b><br>${esc(t('caution_b'))}</div></div>`;lang=sv;return h}).join('');
-  const who=[['District Commissioner',S.sg.alert?'Alerted':'Not alerted',S.sg.alert?'bad':'info'],['Builder key X-19',S.sg.alert?'Suspended pending review':'Active',S.sg.alert?'stop':'info'],['Pattadars of queried parcels',S.sg.alert||S.sg.lawful?'See each read in their log':'Nothing to see yet','info'],['District Land Tribunal','Not alerted: decides cases filed before it','info']];
+  const who=[['DLRS and District Commissioner',S.sg.alert?'Alerted':'Not alerted',S.sg.alert?'bad':'info'],['Builder key X-19',S.sg.alert?'Warned; under DLRS review':'Active',S.sg.alert?'stop':'info'],['Pattadars of queried parcels',S.sg.alert||S.sg.lawful?'See each read in their log':'Nothing to see yet','info'],['District Land Tribunal','Not alerted: decides cases filed before it','info']];
   $('#sgSide').innerHTML=`<p class="small" style="margin:0"><b>Caution label, as every view carries it</b></p>${tri}`;
   $('#sgWho').innerHTML=who.map(([a,b,c])=>`<div><b>${a}</b><span class="chip ${c}">${b}</span></div>`).join('');
   $('#sgBad').disabled=S.sg.running||S.sg.alert;$('#sgLawful').disabled=S.sg.running;
@@ -625,12 +625,12 @@ $('#sgBad').addEventListener('click',()=>{
     i++;
     if(i<seq.length){setTimeout(step,reduced?0:520);return}
     S.sg.running=false;S.sg.alert=true;S.sg.hits=seq.slice();renderSafeguard();
-    $('#sgOut').innerHTML=`<div class="alert"><h3>Alert sent to the District Commissioner</h3>
+    $('#sgOut').innerHTML=`<div class="alert"><h3>Alert sent to DLRS and the District Commissioner</h3>
       <dl><dt>Key</dt><dd>Builder key X-19, an admitted builder</dd><dt>Pattern</dt><dd>5 flagged parcels in under 3 minutes (trigger: 5 within 24 hours)</dd>
       <dt>Purpose</dt><dd>Declared citizen service, but no pattadar request attached: out of purpose</dd><dt>Parcels</dt><dd>Dags ${seq.join(', ')} in a protected tribal block</dd>
-      <dt>Under the Order</dt><dd>Key suspended pending review. Penalties rise with severity: warning, suspension, removal, referral to the Data Protection Board</dd>
+      <dt>Under the Order</dt><dd>A warning to the builder and a DLRS review of the key. Penalties rise with severity: warning, suspension, removal, referral to the Data Protection Board, with appeal to the Department</dd>
       <dt>Pattadars</dt><dd>Each sees these reads in their access log</dd></dl>
-      <p style="margin:10px 0 0;font-size:14px">The District Commissioner acts under Chapter X. Appeals against the District Commissioner’s orders lie to the District Land Tribunal, which is not alerted.</p></div>`;
+      <p style="margin:10px 0 0;font-size:14px">The District Commissioner is told because some transfers in belts and blocks need the District Commissioner’s permission. Land cases go to the District Land Tribunal, which is not alerted.</p></div>`;
   };
   step();
 });
