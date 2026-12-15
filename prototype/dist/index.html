@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Land Record Time Machine</title>
-<meta name="claude:search" content="An interactive prototype of fair access rules for land records and a Land Record Time Machine, on a synthetic village. You pick who is asking for a parcel's record, watch eight access rules apply, give or withdraw consent on a phone or with a printed receipt, drag a date slider to rebuild a village map and lineage graph, and check a tamper-evident access log. Ice-blue and ink design with hot-pink accents. Policy prototype, guided walkthrough, land registry demo.">
+<meta name="claude:search" content="An interactive prototype of fair access rules for land records and a Land Record Time Machine, on a synthetic village. You pick who is asking for a parcel's record, watch eight access rules apply, give or withdraw consent on a phone or with a printed receipt, drag a date slider to rebuild a village map and lineage graph, and check a tamper-evident access log. Public-service design in navy, grey and registry blue. Policy prototype, guided walkthrough, land registry demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061b23);--ink:light-dark(#06222e,#e2f0f5);--ice:light-dark(#dff1f7,#0b2c38);--ice2:light-dark(#c6e5f0,#133c4b);--mut:light-dark(#4a6470,#9fbdc8);--line:light-dark(#bcd7e1,#24505f);--pink:#ff2e7e;--ok:light-dark(#0a7650,#5ad8a5);--okb:light-dark(#d9f4e7,#0d3a2b);--gap:light-dark(#8a5000,#f5b84f);--gapb:light-dark(#ffedcc,#3d2b09);--bad:light-dark(#ad231b,#ff8f85);--badb:light-dark(#fde2de,#4b1611);--paddy:light-dark(#e6f2d2,#153620);--paddy2:light-dark(#cfe6b1,#1c4729)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14212e,#e6ebf1);--ice:light-dark(#f3f5f8,#17212c);--ice2:light-dark(#e6ebf1,#223040);--mut:light-dark(#556170,#9aa8b7);--line:light-dark(#d3d9e1,#2e3c4c);--acc:light-dark(#1b4f8a,#8fb6e8);--onacc:light-dark(#ffffff,#0f1720);--ok:light-dark(#0a7650,#5ad8a5);--okb:light-dark(#d9f4e7,#0d3a2b);--gap:light-dark(#8a5000,#f5b84f);--gapb:light-dark(#ffedcc,#3d2b09);--bad:light-dark(#ad231b,#ff8f85);--badb:light-dark(#fde2de,#4b1611);--paddy:light-dark(#e6f2d2,#153620);--paddy2:light-dark(#cfe6b1,#1c4729)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.06;margin:0 0 .45em;letter-spacing:-.01em}
-.loc:lang(as),.loc:lang(bn),[lang=as],[lang=bn]{font-family:"Noto Sans Bengali",Inter,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Public Sans",sans-serif;line-height:1.06;margin:0 0 .45em;letter-spacing:-.01em}
+.loc:lang(as),.loc:lang(bn),[lang=as],[lang=bn]{font-family:"Noto Sans Bengali","Public Sans",sans-serif}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -31,9 +31,9 @@ button,input,select{font:inherit;color:inherit}
 .top{background:var(--ice);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);text-decoration:none}
 .brand svg{flex:none}
-.brand b{display:block;font:700 19px/1.1 "Space Grotesk",Inter,sans-serif}
+.brand b{display:block;font:700 19px/1.1 "Public Sans",sans-serif}
 .brand small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
-.warn{background:var(--pink);color:#23000d;font-weight:650;font-size:13px;line-height:1.25;padding:7px 12px;border-radius:999px}
+.warn{background:var(--acc);color:var(--onacc);font-weight:650;font-size:13px;line-height:1.25;padding:7px 12px;border-radius:999px}
 .lang{display:flex;gap:2px;align-items:center;background:var(--bg);padding:3px;border-radius:11px}
 .lang button{border:0;background:transparent;padding:6px 10px;min-height:38px;border-radius:8px;cursor:pointer;font-size:14px}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -44,14 +44,14 @@ body[data-lang=en] .draft{display:none}
 .steps li{flex:none}
 @media(max-width:600px){.brand small{display:none}.warn{font-size:12px;padding:5px 10px}.top{padding-block:8px}}
 .steps a{display:block;white-space:nowrap;padding:12px 12px 11px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent}
-.steps a[aria-current=step]{color:var(--ink);border-bottom-color:var(--pink);font-weight:700}
+.steps a[aria-current=step]{color:var(--ink);border-bottom-color:var(--acc);font-weight:700}
 .steps a.seen{color:var(--ink)}
 .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
-.prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .4s}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
 </style>
 <header class="top band">
   <a class="brand" href="#problem" aria-label="Land Record Time Machine, start">
-    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="2" y="2" width="34" height="34" rx="9" fill="#06222e"/><path d="M8 26 L17 11 L30 15 L27 28 Z" fill="#cfe6b1"/><path d="M17 11 L22 27" stroke="#06222e" stroke-width="1.6"/><circle cx="28" cy="10" r="6.5" fill="#ff2e7e"/><path d="M28 6.5 V10 L30.4 11.6" stroke="#23000d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="2" y="2" width="34" height="34" rx="9" fill="#14212e"/><path d="M8 26 L17 11 L30 15 L27 28 Z" fill="#cfe6b1"/><path d="M17 11 L22 27" stroke="#14212e" stroke-width="1.6"/><circle cx="28" cy="10" r="6.5" fill="#8fb6e8"/><path d="M28 6.5 V10 L30.4 11.6" stroke="#14212e" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
     <span><b>Land Record Time Machine</b><small>Prototype for Problem Statement 2 · Team Beyond Just Programming</small></span>
   </a>
   <span class="warn">Illustrative prototype · synthetic data · not a certified record</span>
@@ -91,7 +91,7 @@ h3{font-size:20px}
 .pic{background:var(--ice);border-radius:20px;padding:clamp(14px,2vw,24px);margin:0}
 .pic figcaption{font-size:14px;color:var(--mut);margin-top:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:11px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);line-height:1.2}
-.btn.pri{background:var(--pink);border-color:var(--pink);color:#23000d}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -101,11 +101,11 @@ h3{font-size:20px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
 .chip.ok{background:var(--okb);color:var(--ok)}.chip.gap{background:var(--gapb);color:var(--gap)}.chip.bad,.chip.stop{background:var(--badb);color:var(--bad)}.chip.fee{background:var(--ink);color:var(--bg)}.chip.free{background:var(--okb);color:var(--ok)}.chip.info{background:var(--ice2);color:var(--ink)}.chip.wait{background:var(--gapb);color:var(--gap)}
-.card{background:var(--bg);border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(6,34,46,.45)}
+.card{background:var(--bg);border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(20,33,46,.45)}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;margin:10px 0}
 .kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:550}
 .kv .chip,.cmp .chip{white-space:normal}
-.stamp{display:inline-block;border:2px solid var(--pink);color:var(--pink);font-weight:750;padding:2px 9px;border-radius:7px;transform:rotate(-2.5deg);font-size:13px;white-space:nowrap}
+.stamp{display:inline-block;border:2px solid var(--acc);color:var(--acc);font-weight:750;padding:2px 9px;border-radius:7px;transform:rotate(-2.5deg);font-size:13px;white-space:nowrap}
 .caution{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;background:var(--ice2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
 .caution i{width:22px;height:22px;border-radius:5px;border:2px solid var(--ink);background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 6px)}
 .muted{color:var(--mut)}
@@ -118,11 +118,11 @@ h3{font-size:20px}
 <style>
 #problem .facts{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 #problem .facts li{background:var(--ice);border-radius:14px;padding:12px 14px}
-#problem .facts b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif}
+#problem .facts b{display:block;font:700 30px/1.1 "Public Sans",sans-serif}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
 .tracks div{border-radius:14px;padding:12px 14px;background:var(--ink);color:var(--bg)}
-.tracks div+div{background:var(--pink);color:#23000d}
-.tracks b{display:block;font:700 18px/1.2 "Space Grotesk",sans-serif;margin-bottom:4px}
+.tracks div+div{background:var(--acc);color:var(--onacc)}
+.tracks b{display:block;font:700 18px/1.2 "Public Sans",sans-serif;margin-bottom:4px}
 .mapwrap svg{display:block;width:100%;height:auto}
 </style>
 <section class="scene band" id="problem" aria-labelledby="h-problem">
@@ -157,9 +157,9 @@ h3{font-size:20px}
 <style>
 .reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .req{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;text-align:left;background:var(--bg);border:2px solid transparent;border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);min-height:44px}
-.req[aria-pressed=true]{border-color:var(--pink);box-shadow:0 10px 26px -16px rgba(255,46,126,.8)}
+.req[aria-pressed=true]{border-color:var(--acc);box-shadow:0 10px 26px -16px rgba(255,46,126,.8)}
 .req svg{grid-row:span 3;width:44px;height:44px}
-.req b{font:700 17px/1.2 "Space Grotesk",sans-serif}
+.req b{font:700 17px/1.2 "Public Sans",sans-serif}
 .req span{font-size:14px;color:var(--mut)}
 .ticket{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:14px}
 .ticket code{font:500 13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bg)}
@@ -178,19 +178,19 @@ h3{font-size:20px}
   <div class="pic">
     <div class="reqs" role="group" aria-label="Who is asking">
       <button type="button" class="req" data-req="bank" aria-pressed="true">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><path d="M10 18 L22 10 L34 18 Z" fill="#dff1f7"/><rect x="12" y="20" width="4" height="11" fill="#dff1f7"/><rect x="20" y="20" width="4" height="11" fill="#dff1f7"/><rect x="28" y="20" width="4" height="11" fill="#dff1f7"/><rect x="10" y="32" width="24" height="3" fill="#ff2e7e"/></svg>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#14212e"/><path d="M10 18 L22 10 L34 18 Z" fill="#e8edf3"/><rect x="12" y="20" width="4" height="11" fill="#e8edf3"/><rect x="20" y="20" width="4" height="11" fill="#e8edf3"/><rect x="28" y="20" width="4" height="11" fill="#e8edf3"/><rect x="10" y="32" width="24" height="3" fill="#8fb6e8"/></svg>
         <b>Demo Bank A</b><span>Lender · commercial key</span><span>Purpose: credit (loan check)</span>
       </button>
       <button type="button" class="req" data-req="fintech" aria-pressed="false">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><rect x="15" y="8" width="14" height="28" rx="3" fill="#dff1f7"/><rect x="18" y="12" width="8" height="15" fill="#cfe6b1"/><circle cx="22" cy="32" r="1.6" fill="#06222e"/><circle cx="32" cy="12" r="4" fill="#ff2e7e"/></svg>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#14212e"/><rect x="15" y="8" width="14" height="28" rx="3" fill="#e8edf3"/><rect x="18" y="12" width="8" height="15" fill="#cfe6b1"/><circle cx="22" cy="32" r="1.6" fill="#14212e"/><circle cx="32" cy="12" r="4" fill="#8fb6e8"/></svg>
         <b>Demo Fintech B</b><span>Fintech · commercial key</span><span>Same terms as banks and any Government-backed app</span>
       </button>
       <button type="button" class="req" data-req="tribunal" aria-pressed="false">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><path d="M22 9 V33 M13 33 H31 M12 14 H32" stroke="#dff1f7" stroke-width="2.2" fill="none"/><path d="M12 14 L8 24 H16 Z M32 14 L28 24 H36 Z" fill="#cfe6b1"/><circle cx="22" cy="9" r="2.4" fill="#ff2e7e"/></svg>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#14212e"/><path d="M22 9 V33 M13 33 H31 M12 14 H32" stroke="#e8edf3" stroke-width="2.2" fill="none"/><path d="M12 14 L8 24 H16 Z M32 14 L28 24 H36 Z" fill="#cfe6b1"/><circle cx="22" cy="9" r="2.4" fill="#8fb6e8"/></svg>
         <b>District Land Tribunal</b><span>Statutory route, once notified</span><span>Purpose: adjudication</span>
       </button>
       <button type="button" class="req" data-req="pattadar" aria-pressed="false">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#06222e"/><circle cx="22" cy="16" r="6" fill="#dff1f7"/><path d="M10 35 C11 26 33 26 34 35 Z" fill="#cfe6b1"/><circle cx="32" cy="11" r="4" fill="#ff2e7e"/></svg>
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#14212e"/><circle cx="22" cy="16" r="6" fill="#e8edf3"/><path d="M10 35 C11 26 33 26 34 35 Z" fill="#cfe6b1"/><circle cx="32" cy="11" r="4" fill="#8fb6e8"/></svg>
         <b id="pName">Junu B.</b><span>Pattadar · own record</span><span>In the app or at a CSC</span>
       </button>
     </div>
@@ -207,7 +207,7 @@ h3{font-size:20px}
 .rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rules li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--bg);border-radius:13px;padding:9px 12px;opacity:.32;transition:opacity .35s,transform .35s;transform:translateX(-6px)}
 .rules li.on{opacity:1;transform:none}
-.rules .n{font:700 15px/34px "Space Grotesk",sans-serif;width:34px;height:34px;border-radius:50%;background:var(--ice);text-align:center}
+.rules .n{font:700 15px/34px "Public Sans",sans-serif;width:34px;height:34px;border-radius:50%;background:var(--ice);text-align:center}
 .rules li.on .n{background:var(--ink);color:var(--bg)}
 .rules .t{font-weight:650}
 .rules .d{grid-column:2/4;color:var(--mut);font-size:14px;line-height:1.45}
@@ -253,17 +253,17 @@ h3{font-size:20px}
 <style>
 .consent-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:700px){.consent-grid{grid-template-columns:minmax(0,1fr)}}
-.phone{width:min(330px,100%);margin:0 auto;background:#06222e;border-radius:38px;padding:12px;box-shadow:0 18px 40px -22px rgba(6,34,46,.8)}
-.phone .scr{background:#fff;color:#06222e;border-radius:28px;min-height:520px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
-.phone .bar{display:flex;justify-content:space-between;font-size:12px;color:#4a6470}
-.phone .app{font:700 16px/1.2 "Space Grotesk",sans-serif}
-.phone .box{background:#dff1f7;border-radius:14px;padding:12px}
+.phone{width:min(330px,100%);margin:0 auto;background:#14212e;border-radius:38px;padding:12px;box-shadow:0 18px 40px -22px rgba(20,33,46,.8)}
+.phone .scr{background:#fff;color:#14212e;border-radius:28px;min-height:520px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.phone .bar{display:flex;justify-content:space-between;font-size:12px;color:#556170}
+.phone .app{font:700 16px/1.2 "Public Sans",sans-serif}
+.phone .box{background:#e8edf3;border-radius:14px;padding:12px}
 .phone .box dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:6px 0 0;font-size:14px}
-.phone .box dt{color:#4a6470}.phone .box dd{margin:0;font-weight:600}
+.phone .box dt{color:#556170}.phone .box dd{margin:0;font-weight:600}
 .phone ul{margin:4px 0 0;padding-left:18px;font-size:14px}
 .phone .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
-.phone .btn{border-color:#06222e;color:#06222e}
-.phone .btn.pri{color:#23000d}
+.phone .btn{border-color:#14212e;color:#14212e}
+.phone .btn.pri{color:var(--onacc)}
 .phone .status{border-radius:12px;padding:10px 12px;font-weight:650;font-size:14px}
 .phone .status.ok{background:#d9f4e7;color:#0a7650}.phone .status.bad{background:#fde2de;color:#ad231b}
 .csc{background:var(--bg);border-radius:16px;padding:14px}
@@ -308,8 +308,8 @@ h3{font-size:20px}
 @media(max-width:760px){.tm-controls{grid-template-columns:minmax(0,1fr)}}
 .slider{position:relative;padding-top:4px}
 .slider label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:650}
-.slider output{font:700 22px/1.2 "Space Grotesk",sans-serif}
-input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:4px 0 0}
+.slider output{font:700 22px/1.2 "Public Sans",sans-serif}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:4px 0 0}
 .ticks{position:relative;height:30px;font-size:12px;color:var(--mut)}
 .ticks button{position:absolute;transform:translateX(-50%);border:0;background:none;padding:2px 4px;cursor:pointer;color:var(--mut);font-size:12px;white-space:nowrap;min-height:28px}
 .ticks button::before{content:"";display:block;width:2px;height:8px;background:var(--ink);margin:0 auto 2px}
@@ -329,22 +329,22 @@ input[type=range]{width:100%;accent-color:var(--pink);height:32px;margin:4px 0 0
 .plot:hover{fill:var(--paddy2)}
 .plot.ctx{fill:light-dark(#e2e6e8,#23323a);cursor:default;stroke-opacity:.45}
 .plot.ok{fill:var(--okb)}.plot.gap{fill:var(--gapb)}.plot.bad{fill:var(--badb)}
-.plot.sel{stroke:var(--pink);stroke-width:4}
-.plot.hit{fill:var(--pink)!important;transition:none}
+.plot.sel{stroke:var(--acc);stroke-width:4}
+.plot.hit{fill:var(--acc)!important;transition:none}
 .blk{fill:url(#hatch);stroke:var(--ink);stroke-width:1.4;stroke-dasharray:7 5}
 .hatchl{stroke:var(--mut);stroke-width:1.2;opacity:.55}
-svg text{fill:var(--ink);font-family:Inter,sans-serif}
+svg text{fill:var(--ink);font-family:"Public Sans",sans-serif}
 svg text.lab{font-size:15px;font-weight:700;pointer-events:none}
 svg text.sub{font-size:12.5px;font-weight:500;pointer-events:none}
 svg text.mpre,svg text.msub{font-size:14px;font-weight:600;pointer-events:none}
 svg text.msub{font-weight:500}
-svg text.mnum{font:750 25px "Space Grotesk",Inter,sans-serif;pointer-events:none}
-body[data-lang=as] svg text,body[data-lang=bn] svg text{font-family:"Noto Sans Bengali",Inter,sans-serif}
+svg text.mnum{font:750 25px "Public Sans",sans-serif;pointer-events:none}
+body[data-lang=as] svg text,body[data-lang=bn] svg text{font-family:"Noto Sans Bengali","Public Sans",sans-serif}
 svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
 .edge{fill:none;stroke:var(--ink);stroke-width:2.2;cursor:pointer}
 .edge.poss{stroke-dasharray:7 6}
 .edge.later{opacity:.22}
-.edge.sel,.edge:hover{stroke:var(--pink);stroke-width:4;opacity:1}
+.edge.sel,.edge:hover{stroke:var(--acc);stroke-width:4;opacity:1}
 .edge.draw{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1s ease forwards}
 .edge.poss.draw{animation:drawp 1s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -353,7 +353,7 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
 .node{cursor:pointer}
 .node.ok rect{fill:var(--okb)}.node.gap rect{fill:var(--gapb)}.node.bad rect{fill:var(--badb)}
 .node.off{opacity:.35}
-.node.sel rect{stroke:var(--pink);stroke-width:3.5}
+.node.sel rect{stroke:var(--acc);stroke-width:3.5}
 .ehit{stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
 .chain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .chain li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
@@ -362,10 +362,10 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
 .chain button{all:unset;cursor:pointer;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .chain small{display:block;color:var(--mut);font-size:13px}
 .doc{background:#fdfcf8;color:#1d1d1d;border-radius:12px;padding:14px 16px;box-shadow:0 10px 26px -18px rgba(0,0,0,.6);position:relative;overflow:hidden}
-.doc h4{margin:0 0 4px;font:700 15px/1.25 "Space Grotesk",sans-serif}
+.doc h4{margin:0 0 4px;font:700 15px/1.25 "Public Sans",sans-serif}
 .doc .meta{font-size:13px;color:#555}
 .doc ol{margin:8px 0 0;padding-left:20px;font-size:14px}
-.doc .wm{position:absolute;right:-8px;top:14px;transform:rotate(12deg);border:2px solid #ff2e7e;color:#ff2e7e;font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;background:#fff}
+.doc .wm{position:absolute;right:-8px;top:14px;transform:rotate(12deg);border:1.5px solid #9b2c2c;color:#9b2c2c;font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;background:#fff}
 .decide{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .decide.bad{background:var(--badb)}.decide.gap{background:var(--gapb)}.decide.ok{background:var(--okb)}
 .twosrc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -408,6 +408,7 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
     <div class="panel graph" style="margin-top:18px">
       <h3><span>Dag lineage, many-to-many</span><span class="note">Solid: cited link · dashed: possible link only · click a dag or a link</span></h3>
       <div id="tmGraph"></div>
+      <p class="note swipe">Swipe sideways to see all three stages.</p>
     </div>
     <div class="tm-grid">
       <div class="panel">
@@ -464,7 +465,7 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
 .who4 b{display:block;font-size:14px;margin-bottom:6px}
 .who4 .chip{white-space:normal}
 .meter{height:12px;border-radius:999px;background:var(--bg);overflow:hidden;margin:6px 0 2px}
-.meter i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .alert{border-radius:16px;padding:14px 16px;background:var(--ink);color:var(--bg)}
 .alert h3{font-size:17px;margin-bottom:6px}
 .alert dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:8px 0 0;font-size:14px}
@@ -508,7 +509,7 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
 <style>
 .measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .measure{background:var(--bg);border-radius:16px;padding:14px 16px}
-.measure b{font:700 18px/1.2 "Space Grotesk",sans-serif;display:block;margin-bottom:6px}
+.measure b{font:700 18px/1.2 "Public Sans",sans-serif;display:block;margin-bottom:6px}
 .measure dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
 .measure dt{color:var(--mut)}.measure dd{margin:0}
 .leaves{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0 0}
@@ -535,6 +536,68 @@ svg text.cap{font-size:12px;font-weight:600;fill:var(--mut)}
     </ul>
   </div>
 </section>
+<style>
+/* Theme: public-service. Quiet chrome; colour is kept for status and for the one action that matters. */
+h1,h2,h3{font-weight:700;line-height:1.12;letter-spacing:-.012em}
+h1{font-size:clamp(30px,3.4vw,42px)}
+h2{font-size:clamp(26px,2.8vw,34px)}
+h3{font-size:18px}
+.lead{font-size:17px;line-height:1.55}
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.brand b{font-size:18px}
+.warn{background:var(--ice);color:var(--ink);border:1px solid var(--line);border-radius:4px;font-weight:600}
+.lang{background:var(--ice);border-radius:6px}
+.lang button{border-radius:4px}
+.steps a[aria-current=step]{font-weight:600}
+.pic,.panel,.tm-controls{border-radius:8px}
+.btn{border-radius:6px;border-width:1px}
+.btn.pri{color:var(--onacc)}
+.seg{border-radius:8px}
+.seg button{border-radius:5px}
+.chip{border-radius:4px;font-weight:600}
+.card{border-radius:8px;box-shadow:none;border:1px solid var(--line)}
+.stamp{border:1.5px solid var(--bad);color:var(--bad);border-radius:4px;transform:none;font-weight:700}
+.caution{border-radius:6px}
+.caution i{border-radius:3px}
+#problem .facts li{background:transparent;border-left:3px solid var(--ink);border-radius:0;padding:2px 14px}
+#problem .facts b{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--acc);text-underline-offset:2px}
+.tracks div{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px}
+.tracks div+div{background:var(--bg);color:var(--ink);border-left-color:var(--acc)}
+.tracks b{font-size:17px}
+.req{border:1px solid var(--line);border-radius:8px;padding:14px}
+.req[aria-pressed=true]{border:2px solid var(--acc);box-shadow:none;padding:13px}
+.req b{font-size:16px}
+.ticket{border-radius:8px}
+.rules li{border-radius:6px;border:1px solid var(--line)}
+.rules .n{font-size:14px;line-height:30px;width:30px;height:30px}
+.cmp{border-radius:6px}
+.cmp th,.logt th{background:var(--ice)}
+.phone .btn.pri{color:#ffffff}
+.csc{border-radius:8px;border:1px solid var(--line)}
+.api{border-radius:6px}
+.slider output{font-size:20px;font-variant-numeric:tabular-nums}
+.quick button{border-radius:6px;border-width:1px}
+.panel h3{font-size:16px}
+.doc{border-radius:6px}
+.doc .wm{border-radius:3px}
+.decide{border-radius:6px}
+.twosrc div{border-radius:4px}
+.logt{border-radius:6px}
+.verdict{border-radius:6px}
+.who4 div{border-radius:6px;border:1px solid var(--line)}
+.alert{border-radius:8px}
+.measure{border-radius:8px;border:1px solid var(--line)}
+.measure b{font-size:17px}
+.leaves li{border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.meter{border-radius:3px;background:var(--ice2)}
+.plot.hit~text{fill:#ffffff!important}
+.swipe{display:none;margin:6px 0 0}
+@media(max-width:700px){.swipe{display:block}}
+/* Phones: plot details are unreadable at this size, so plots show their number only; tap a plot for the record. */
+@media(max-width:600px){.mapwrap text.mpre,.mapwrap text.msub{display:none}.mapwrap text.mnum{font-size:32px}}
+</style>
+
 </main>
 
 <footer class="credits band">
@@ -959,7 +1022,7 @@ function phoneHTML(rk,pk){
   const r=REQ[rk],p=PARCEL[pk],cs=cstate(rk,pk),rc=S.receipt[rk+':'+pk];
   const top=`<div class="bar"><span>${num('9:41')}</span><span>4G</span></div><div class="app">${esc(t('app_name'))}</div>`;
   const box=`<div class="box"><b>${esc(t('c_req'))}</b><dl><dt>${esc(t('c_from'))}</dt><dd>${esc(r.name)}</dd><dt>${esc(t('c_purpose'))}</dt><dd>${esc(t('c_credit'))}</dd><dt>${esc(t('patta'))}</dt><dd>${esc(num(p.patta))}</dd><dt>${esc(t('c_until'))}</dt><dd>${esc(fd(rc?rc.until:addDays(TODAY,30)))}</dd></dl>
-    <div style="margin-top:8px;font-size:14px"><b>${esc(t('c_fields'))}</b><ul><li>${esc(t('c_f1'))}</li><li>${esc(t('c_f2'))}</li><li>${esc(t('c_f3',{d:fd(p.asOn)}))}</li><li>${esc(t('c_f4'))}</li></ul>${p.co>1?`<p style="margin:6px 0 0;color:#4a6470">${esc(t('c_not'))}</p>`:''}</div></div>`;
+    <div style="margin-top:8px;font-size:14px"><b>${esc(t('c_fields'))}</b><ul><li>${esc(t('c_f1'))}</li><li>${esc(t('c_f2'))}</li><li>${esc(t('c_f3',{d:fd(p.asOn)}))}</li><li>${esc(t('c_f4'))}</li></ul>${p.co>1?`<p style="margin:6px 0 0;color:#556170">${esc(t('c_not'))}</p>`:''}</div></div>`;
   let tail;
   if(cs==='none')tail=`<div class="acts"><button type="button" class="btn" data-c="declined">${esc(t('decline'))}</button><button type="button" class="btn pri" data-c="granted">${esc(t('approve'))}</button></div>`;
   else if(cs==='granted')tail=`<div class="status ok">${esc(t('s_active'))} · ${esc(rc.no)}</div><div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" data-c="withdrawn">${esc(t('withdraw'))}</button></div>`;
@@ -1092,6 +1155,7 @@ function renderTime(){
   $('#tmChain').innerHTML=chainHTML(S.tm.sel,d,m);$('#tmChain').lang=lc;
   $('#chainTitle').textContent=t('chain');$('#chainTitle').lang=lc;
   $('#tmDoc').innerHTML=docHTML();
+  {const gw=$('#tmGraph');if(S.tm.gen!==gen&&gw.scrollWidth>gw.clientWidth+4){gw.scrollLeft=Math.max(0,[20,410,800][gen]/1000*gw.scrollWidth-gw.clientWidth*0.15)}}
   S.tm.gen=gen;
   const ms=performance.now()-t0,n=new Set((CHAINS[GROUP[S.tm.sel]]||[]).filter(c=>c.doc).map(c=>c.doc)).size;
   $('#tmTime').textContent=`Rebuilt in ${ms<1?'under 1':Math.round(ms)} ms from ${n} indexed documents (synthetic sample)`;

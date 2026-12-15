@@ -402,7 +402,7 @@ function phoneHTML(rk,pk){
   const r=REQ[rk],p=PARCEL[pk],cs=cstate(rk,pk),rc=S.receipt[rk+':'+pk];
   const top=`<div class="bar"><span>${num('9:41')}</span><span>4G</span></div><div class="app">${esc(t('app_name'))}</div>`;
   const box=`<div class="box"><b>${esc(t('c_req'))}</b><dl><dt>${esc(t('c_from'))}</dt><dd>${esc(r.name)}</dd><dt>${esc(t('c_purpose'))}</dt><dd>${esc(t('c_credit'))}</dd><dt>${esc(t('patta'))}</dt><dd>${esc(num(p.patta))}</dd><dt>${esc(t('c_until'))}</dt><dd>${esc(fd(rc?rc.until:addDays(TODAY,30)))}</dd></dl>
-    <div style="margin-top:8px;font-size:14px"><b>${esc(t('c_fields'))}</b><ul><li>${esc(t('c_f1'))}</li><li>${esc(t('c_f2'))}</li><li>${esc(t('c_f3',{d:fd(p.asOn)}))}</li><li>${esc(t('c_f4'))}</li></ul>${p.co>1?`<p style="margin:6px 0 0;color:#4a6470">${esc(t('c_not'))}</p>`:''}</div></div>`;
+    <div style="margin-top:8px;font-size:14px"><b>${esc(t('c_fields'))}</b><ul><li>${esc(t('c_f1'))}</li><li>${esc(t('c_f2'))}</li><li>${esc(t('c_f3',{d:fd(p.asOn)}))}</li><li>${esc(t('c_f4'))}</li></ul>${p.co>1?`<p style="margin:6px 0 0;color:#556170">${esc(t('c_not'))}</p>`:''}</div></div>`;
   let tail;
   if(cs==='none')tail=`<div class="acts"><button type="button" class="btn" data-c="declined">${esc(t('decline'))}</button><button type="button" class="btn pri" data-c="granted">${esc(t('approve'))}</button></div>`;
   else if(cs==='granted')tail=`<div class="status ok">${esc(t('s_active'))} · ${esc(rc.no)}</div><div class="acts" style="grid-template-columns:1fr"><button type="button" class="btn" data-c="withdrawn">${esc(t('withdraw'))}</button></div>`;
@@ -535,6 +535,7 @@ function renderTime(){
   $('#tmChain').innerHTML=chainHTML(S.tm.sel,d,m);$('#tmChain').lang=lc;
   $('#chainTitle').textContent=t('chain');$('#chainTitle').lang=lc;
   $('#tmDoc').innerHTML=docHTML();
+  {const gw=$('#tmGraph');if(S.tm.gen!==gen&&gw.scrollWidth>gw.clientWidth+4){gw.scrollLeft=Math.max(0,[20,410,800][gen]/1000*gw.scrollWidth-gw.clientWidth*0.15)}}
   S.tm.gen=gen;
   const ms=performance.now()-t0,n=new Set((CHAINS[GROUP[S.tm.sel]]||[]).filter(c=>c.doc).map(c=>c.doc)).size;
   $('#tmTime').textContent=`Rebuilt in ${ms<1?'under 1':Math.round(ms)} ms from ${n} indexed documents (synthetic sample)`;
